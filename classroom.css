@@ -1,0 +1,64 @@
+.classroom{padding-bottom:38px}
+.class-head,.task-line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.class-head{margin-bottom:18px}
+.class-head h1,.class-head h2{margin:0}
+.class-head button+button{margin-left:10px}
+.classroom h1{font-size:26px;color:#103568}
+.classroom h2{font-size:19px}
+.classroom p{margin:12px 0 0;color:#435b7e}
+.classroom form{margin-top:18px}
+.classroom .enroll{background:linear-gradient(90deg,#eaf3ff 42%,transparent 82%),#eaf3ff url(/lake.svg) right bottom /auto 100% no-repeat;border:none;padding:32px}
+.enroll input{width:min(320px,62%)}
+.class-note{color:#1248a3;padding:12px 18px;border-left:3px solid var(--blue);background:#e8f2ff;margin:0 0 18px}
+.class-grid{display:grid;grid-template-columns:minmax(215px,24%) minmax(0,1fr);gap:22px;align-items:start}
+.class-grid>div{min-width:0}
+.class-grid section{padding:25px;margin:0 0 18px}
+.class-grid .room-list{padding:18px 12px}
+.room-list h2{margin:0 12px 12px;font-size:16px}
+.room-list button{width:100%;text-align:left;padding:13px 15px;border:0}
+.room-list small,.task-line small{display:block;margin-top:4px}
+.room-list h2 small{display:inline}
+.room-list .active small{color:#365d99}
+.class-info{background:linear-gradient(90deg,#eaf3ff 32%,#eaf3ffaa 62%,#eaf3ff70),#eaf3ff url(/lake.svg) right bottom /auto 110% no-repeat;border:0;color:#123a71}
+.class-info h2{font-size:22px;margin-bottom:6px}
+.class-info .class-head:last-child{margin-bottom:0}
+.class-info summary{width:fit-content;color:var(--deep)}
+.class-info details span{display:block;padding-top:8px}
+.code strong{letter-spacing:.1em;font-size:18px;margin:0 8px;user-select:all}
+.code button{font-size:13px;color:var(--deep);padding:3px 10px}
+.task-form{display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:16px}
+.task-form label:last-of-type{grid-column:1/-1}
+.task-form input,.task-form select,.task-form textarea,.classroom textarea{display:block;width:100%;margin-top:6px}
+.classroom textarea{line-height:1.9;resize:vertical}
+.task-form button{justify-self:start}
+.classroom .task-line{width:100%;text-align:left;padding:17px 0;border:0;border-top:1px solid var(--line);border-radius:0}
+.classroom .task-line>span:first-child{flex:1;min-width:130px}
+button.task-line>span:last-child{color:var(--deep)}
+.class-actions,.classroom .pre+button{margin-top:18px}
+.classroom .pre{white-space:pre-wrap;line-height:1.9;color:var(--ink)}
+@media(min-width:981px) and (max-width:1150px){
+ .side{padding-inline:2%;gap:6px}
+ nav button,nav button.chosen,nav button:hover:not(:disabled){padding-inline:2px;font-size:14px}
+}
+@media(max-width:780px){
+ .learnerNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .learnerNav button,.learnerNav button.chosen,.learnerNav button:hover:not(:disabled){font-size:13px}
+ .class-grid{display:block}
+ .class-grid section,.classroom .enroll{padding:17px}
+ .classroom .enroll{background:#eaf3ff}
+ .classroom h1{font-size:21px}
+ .class-grid .room-list{display:flex;overflow:auto;padding:8px;gap:6px;scrollbar-width:thin}
+ .room-list h2{display:none}
+ .room-list button{padding:7px 12px;min-width:max-content;width:auto}
+ .room-list small{font-size:12px}
+ .class-head{gap:10px}
+ .class-head button,.classroom form button{font-size:14px;padding:8px 11px;white-space:nowrap}
+ .task-form{display:flex;flex-direction:column;align-items:stretch}
+ .task-form button{align-self:start}
+ .class-info .class-head{align-items:flex-start}
+ .classroom .task-line{gap:10px}
+ .classroom .task-line small{font-size:12px}
+}
+@media(max-width:360px){
+ .learnerNav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

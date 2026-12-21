@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "知语：构建网页",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "build"
+      ],
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "知语：启动工作台",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "app.py",
+        "--open"
+      ],
+      "problemMatcher": [],
+      "dependsOn": "知语：构建网页",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "知语：后端测试",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_app"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

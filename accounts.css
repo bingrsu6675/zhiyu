@@ -1,0 +1,63 @@
+.access{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:36px 5%;background:#f1f6ff}
+.access-box{display:grid;grid-template-columns:1.08fr 1fr;width:min(100%,1016px);min-height:564px;background:white;border:1px solid #d9e5f5;border-radius:24px;box-shadow:0 18px 50px #214e9210;overflow:hidden}
+.access-scene{padding:54px 10%;background:linear-gradient(#eaf3ff 0%,#eaf3ff 5%,transparent 40%) bottom /100% 48% no-repeat,url(/lake.svg) right bottom/auto 47% no-repeat,#eaf3ff}
+.access-scene .brand{font-size:26px}
+.access-scene h1{margin:52px 0 10px;font-size:clamp(26px,3vw,38px);letter-spacing:.05em;color:#103568}
+.access-scene p{color:#385377;font-size:16px}
+.access-form{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:17px;padding:46px 13%;min-width:0}
+.access-form h2{margin:0;font-size:27px;line-height:1.35}
+.access-form p{margin:-10px 0 6px;color:var(--muted);font-size:14px}
+.access-form label{display:block;font-size:14px;font-weight:600}
+.access-form input{display:block;width:100%;font-weight:400;margin-top:6px;padding:11px 13px}
+.access-form input:focus{outline:2px solid var(--blue);outline-offset:0}
+.access-form [role=alert]{font-size:14px;color:#ae3325}
+.access-form .primary{font-size:16px;padding:11px;margin-top:6px}
+.pass-field{position:relative;display:block}
+.pass-field input{padding-right:48px}
+.pass-field button{position:absolute;right:3px;top:3px;bottom:3px;display:grid;place-items:center;background:transparent;border:0;padding:0 11px;color:var(--muted)}
+.pass-field svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.switch-mode{text-align:center;font-size:14px;color:var(--muted)}
+.switch-mode button,.user button{padding:4px 7px;color:var(--deep);border:0;font-weight:600}
+.roles{display:flex;gap:12px}
+.roles button{flex:1;font-size:14px}
+.roles button[aria-pressed=true]{background:#edf4ff;color:var(--deep);border-color:var(--blue);font-weight:600}
+.user div{max-width:88px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user button{font-size:13px}
+.learn.hero{padding-block:44px}
+.learn h1{max-width:65%;letter-spacing:0}
+.learn button{padding:10px 25px;margin-right:12px}
+.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.study-grid section{margin:0}
+.study-grid h2{margin:0 0 16px}
+.study-grid .row h2{margin:0}
+.study-grid .row{margin:0}
+.study-grid p{font-size:14px;color:var(--muted);margin:12px 0 18px}
+.study-grid progress{display:block;margin:12px 0;height:10px;width:100%}
+.study-grid progress{appearance:none;border:none;background:var(--pale);border-radius:6px;overflow:hidden}
+.study-grid progress::-webkit-progress-bar{background:var(--pale)}
+.study-grid progress::-webkit-progress-value{background:var(--blue)}
+.study-grid .record{color:var(--deep)}
+@media(min-width:981px) and (max-width:1240px){
+ .side{gap:10px}.user div{display:none}nav{gap:6px}
+}
+@media(max-width:980px){
+ .user div{display:block}.access-form{padding:36px 9%}.access-scene{padding:40px 8%}
+ .access-box{grid-template-columns:1fr 1.1fr}
+ .access-scene p{font-size:14px}
+}
+@media(max-width:760px){
+ .access{padding:18px 4%}
+ .access-box{display:block;max-width:460px;min-height:0;border-radius:18px}
+ .access-scene{padding:24px 7%;background:linear-gradient(90deg,#eaf3ff 10%,#eaf3ffcf 46%,transparent 85%),#eaf3ff url(/lake.svg) right -22px bottom/auto 100% no-repeat}
+ .access-scene .brand{font-size:21px}.access-scene .brand img{width:34px}
+ .access-scene h1{font-size:21px;margin:12px 0 0}
+ .access-scene p{display:none}.access-form{padding:28px 7%;gap:14px}.access-form h2{font-size:23px}
+ .study-grid{display:block}.study-grid section{margin:0 0 16px}
+ .learn.hero{padding-block:24px}.learn button{padding:9px 18px}
+}
+@media(max-width:520px){
+ .user div{max-width:74px;font-size:12px}
+ .user{gap:6px}.side .brand small,.user small{display:none}
+ .user b{width:30px;height:30px;font-size:13px}
+}
+@media print{.user{display:none}}

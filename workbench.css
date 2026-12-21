@@ -1,0 +1,130 @@
+/* Blue teaching workspace. The top navigation stays in one place across modules. */
+:root{--blue:#185de0;--deep:#1248b9;--ink:#102747;--canvas:#f4f7fc;--line:#dfe7f3;--muted:#586e8d;--content:1216px}
+.side{position:relative;inset:auto;flex-direction:row;align-items:center;width:100%;padding:0 max(4%, (100% - var(--content))/2);border:0;border-bottom:1px solid var(--line);min-height:76px;gap:28px}
+.brand{padding:0;flex:none;line-height:1.12;font-size:23px;color:#113264}
+.brand img{width:41px}
+.brand small{display:block;margin:4px 0 0;font-size:11px}
+nav{display:flex;gap:clamp(6px,1.35vw,24px);align-self:stretch;align-items:stretch;padding:0;margin:auto;overflow:visible}
+nav label,nav button svg{display:none}
+nav button,nav button.chosen,nav button:hover:not(:disabled){position:relative;white-space:nowrap;background:none;margin:0;padding:0 5px;justify-content:center;font-size:15px;border-radius:0}
+nav button.chosen:after{content:"";position:absolute;inset:auto 4px 0;height:3px;background:var(--blue);border-radius:6px 6px 0 0}
+.user{margin:0;padding:0;flex:none;display:flex;border:0;font-size:14px;gap:10px}
+.user b{color:white;background:#2d64c9;width:35px;height:35px;font-weight:500}
+.user small{font-size:11px}
+main{margin:0}
+header,.wrap{width:min(var(--content),92%);margin:0 auto}
+header{background:none;border:0;padding:22px 0 18px;min-height:auto}
+header strong{font-size:18px}
+main>.wrap:first-child{margin-top:26px}
+.profileForm{margin:16px 0}
+nav button{align-self:stretch}
+@media(max-width:700px){.profileForm{flex-wrap:wrap}}
+@media(min-width:981px){nav button,nav button.chosen,nav button:hover:not(:disabled){padding-block:24px}}
+
+.wrap{margin-bottom:44px}
+.hero{background-color:#eaf3ff;background-size:auto 100%;padding:34px 42px 27px;border-radius:20px;margin-bottom:23px}
+.hero h1{font-size:34px;letter-spacing:.04em;color:#0d3067;font-weight:700}
+.hero p{margin:8px 0 22px;color:#385377;font-size:15px}
+.hero form{width:62%;max-width:670px}
+.hero input[type=search]::-webkit-search-cancel-button{cursor:pointer}
+.hero form button{padding:10px 34px}
+.hot button{font-size:14px}
+.catalog{padding:6px 28px 22px}
+.catalog .tabs{margin:0 -28px 0;gap:clamp(6px,1.6vw,27px);padding:0 16px}
+.catalog .tabs button{padding:16px 12px 17px;font-weight:500;font-size:16px}
+.catalog .tabs button.active{font-weight:700}
+.reading span[title]:not(.muted){border-radius:4px;box-decoration-break:clone}
+.reading .lv1{background:#e8efff;color:#164bb3}
+.reading .lv2{background:#d4eefc;color:#005273}
+.reading .lv3{background:#e8e5ff;color:#5136a7}
+.reading .lv4{background:#eaeaf8;color:#654282}
+.reading .lv5{background:#fbe4d7;color:#914013}
+.reading .lv6{background:#f8e6f2;color:#832966}
+.reading .lv7-9{background:#e3eaf3;color:#193053}
+.reading .lv未收录{text-decoration:underline dashed #78869c;text-underline-offset:4px}
+.drawer>.row:first-child{position:sticky;top:-23px;z-index:2;background:#fff;padding:12px 0;margin-top:0}
+.catalog .tabs button:not(.active):hover{background:none}
+.favorites{margin-left:auto;display:flex;gap:6px;align-items:center;justify-content:center}
+.favorites svg{width:17px}
+.grades,.roster{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.grades{padding:16px 0;border-bottom:1px solid #eaf0f7}
+.grades strong{margin-right:14px;font-size:14px;font-weight:500;color:var(--muted)}
+.grades button{border:0;color:#3d5679;padding:5px 16px;font-size:14px;border-radius:7px}
+.grades button.picked{background:var(--blue);color:white}
+.filters{margin:19px 0 14px}
+.entries{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:13px}
+.entries article{position:relative}
+.entries .showEntry{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:114px;background:#fff;padding:18px 19px}
+.entries .bookmark{position:absolute;right:9px;top:11px;background:transparent;padding:6px;border:0;color:#758aa8;line-height:1}
+.bookmark svg{width:18px;height:18px}
+.bookmark[aria-pressed=true] svg{fill:var(--blue);color:var(--blue)}
+.term{max-width:calc(100% - 20px);justify-content:flex-start;gap:13px;align-items:baseline}
+.term h2{font-size:27px;max-width:100%}
+.term h2:not(:only-child){flex-shrink:0;max-width:72%}
+.term small{min-width:0;color:#516d91}
+.meta{width:100%;justify-content:flex-start;color:var(--muted);font-size:13px;min-width:0;flex-direction:row;align-items:center}
+.meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta em{padding:2px 8px}
+body:has(.mask){overflow:hidden}
+.drawer{width:min(710px,100%);padding:23px 36px 54px}
+.drawer .tabs{gap:4px}
+.entryTitle{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:22px 0}
+.entryTitle h1{font:700 36px/1.4 KaiTi,serif;margin:0}
+.entryTitle strong{font-size:19px;color:var(--deep);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;background:var(--canvas);border-radius:12px;padding:17px 19px;gap:18px;font-size:13px;color:var(--muted);margin-bottom:22px}
+.facts div{flex:1;min-width:87px}
+.facts strong{display:block;font-size:16px;color:var(--ink)}
+.facts.stats{background:white;border:1px solid var(--line);padding:18px 26px}
+.stats strong{font-size:25px;color:var(--deep)}
+.writing{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-bottom:10px}
+.writing button{margin:9px 3px 4px 0;padding:5px 13px}
+.practiceBox{border:1px solid #a5b6d2;background:linear-gradient(transparent 49.6%,#d2def3 50%,transparent 50.4%),linear-gradient(90deg,transparent 49.6%,#d2def3 50%,transparent 50.4%);line-height:0}
+.practiceBox svg{width:166px;height:166px;stroke:none;fill:initial}
+.contribute{border-top:1px solid var(--line);margin-top:28px}
+.contribute h3{margin:0}
+.roster{margin:18px 0 32px}
+.inputs{margin:18px 0}
+audio{display:block;margin:14px 0;max-width:100%}
+.scan{position:relative}
+.scan img{display:block;width:100%}
+.scan svg{position:absolute;inset:0;width:100%;height:100%;fill:#e69b1533;stroke:#d75512;stroke-width:3}
+.essay{margin-top:14px}
+.汉字{background:transparent;color:var(--ink);border-color:currentColor}
+mark.确认{outline:1px dashed currentColor;outline-offset:2px}
+mark.汉字.确认{background:none}
+mark.语法.确认{background:#ffecbe}
+mark.词汇.确认{background:#d9eaff}
+mark.语篇.确认{background:#e8dcff}
+mark.语用.确认{background:#ffddd6}
+mark.selected{text-decoration:underline;text-underline-offset:5px;box-shadow:none}
+@media(max-width:1140px){
+ .side{gap:16px}.user div{display:none}nav{gap:8px}.catalog .tabs{gap:4px}
+ .entries{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:980px){
+ .side{flex-wrap:wrap;justify-content:space-between;padding:12px 4% 0;gap:0}
+ nav{order:3;width:100%;min-height:52px;justify-content:space-between}
+ .brand>div{display:flex;align-items:center;gap:12px}.brand small{font-size:13px;margin:0}
+ .catalog .tabs{padding:0 12px;gap:0}.catalog .tabs button{padding:14px 8px;font-size:14px}
+ .grades{gap:4px}.grades button{padding:5px 12px}
+ .hero{padding:25px}.hero form{width:72%}
+}
+@media(max-width:780px){
+ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 0}
+ nav button,nav button.chosen,nav button:hover:not(:disabled){padding:7px 0;font-size:14px;border-radius:7px}
+ nav button.chosen{background:var(--pale)}nav button.chosen:after{display:none}
+ .entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{background-size:auto 175px;background-position:top right -25px;padding:19px;margin-bottom:16px}
+ .hero h1{font-size:23px}.hero p{max-width:65%;font-size:13px;margin-bottom:18px}
+ .hero form{width:100%}.hero form button{padding:9px 15px}.hot button{font-size:12px}
+ .catalog{padding:5px 12px 17px}.catalog .tabs{margin:0 -12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 5px}
+ .catalog .tabs button{padding:10px 0;font-size:13px;white-space:nowrap}
+ .favorites{margin:0}.favorites svg{display:none}
+ .grades strong{display:none}.grades{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0}
+ .grades button{padding:5px 0;font-size:13px}
+ .filters{margin:10px 0}.entries .showEntry{height:110px;padding:10px 12px}.term{display:block}.term h2,.term h2:not(:only-child){max-width:100%;font-size:21px}
+ .term small{font-size:13px}.meta{margin-top:7px;font-size:12px}.meta em{padding:2px 4px;font-size:11px}
+ .entries .bookmark{top:7px;right:4px;padding:5px}.drawer{padding:16px}.drawer .tabs button{font-size:13px;padding:8px 4px}
+ .facts{gap:10px}.facts.stats{display:grid;grid-template-columns:1fr 1fr}
+}
+@media print{.side,header{display:none}}

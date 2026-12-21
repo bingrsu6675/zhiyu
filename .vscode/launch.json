@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "知语 · 教师工作台",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "python": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "--open"
+      ],
+      "console": "integratedTerminal",
+      "preLaunchTask": "知语：构建网页"
+    }
+  ]
+}
