@@ -180,6 +180,27 @@ class Tests(unittest.TestCase):
             self.assertEqual(r['items'][0]['start'],2)
         with patch('agents.complete',side_effect=TimeoutError):
             self.assertTrue(c.post('/api/review',json=dict(ai=True,level=3,text='他经常帮忙我们。')).json()['warning'])
+    def test_paper_import(self):
+        other=TestClient(app)
+        self.register(other,'外班学生')
+        url='/api/papers/import'
+        content=c.get('/api/papers/template').content
+        def send(client,raw,confirm=True):
+            return client.post(url,data=dict(name='测试卷',confirm=confirm),
+                               files={'file':('试卷.csv',raw)})
+        self.assertEqual(send(other,content).status_code,403)
+        self.assertEqual(send(c,content,False).json()['items'][0]['answer'],'A')
+        self.assertEqual(send(c,content.replace(b',A\r\n',b',Z\r\n')).status_code,422)
+        self.assertEqual(len(c.get('/api/quiz').json()),420)
+        self.assertEqual(send(c,content).json()['count'],3)
+        self.assertEqual(send(c,content).status_code,409)
+        self.assertEqual(len(other.get('/api/quiz').json()),420)
+        q=c.get('/api/quiz').json()[-1]
+        self.assertNotIn('answer',q)
+        answer=dict(paper=q['paper'],num=q['num'],choice='习')
+        self.assertEqual(other.post('/api/answer',json=answer).status_code,404)
+        self.assertTrue(c.post('/api/answer',json=answer).json()['correct'])
+
     def test_quiz(self):
         r=c.get('/api/quiz').json()
         self.assertEqual(len(r),420)

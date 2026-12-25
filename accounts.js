@@ -1,4 +1,4 @@
-import {reportView, corrected, count, dims} from './review.js'
+import {reportView, corrected, count, dims, AnnotatedEssay} from './review.js'
 
 export const Access={
  data:()=>({register:location.pathname==='/register',name:'',password:'',confirm:'',role:'student',error:'',visible:false,sending:false}),
@@ -90,6 +90,7 @@ export const Learning={
 }
 
 export const Feedback={
+ components:{AnnotatedEssay},
  ...study,
  async activated(){
   await this.refresh()

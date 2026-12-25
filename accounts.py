@@ -15,8 +15,8 @@ router = APIRouter(prefix='/api/auth')
 COOKIE = 'zhiyu_session'
 LIFETIME = 12 * 3600
 SHARED = {'/api/home', '/api/search', '/api/saved', '/api/entry/{id}',
-          '/api/stroke/{char}', '/api/classes', '/api/quiz', '/api/answer'}
-LEARNER = {'/api/learning', '/api/classes/join', '/api/tasks/{task}/submit'}
+          '/api/stroke/{char}', '/api/classes', '/api/attachments/{sid}', '/api/quiz', '/api/answer'}
+LEARNER = {'/api/learning', '/api/classes/join', '/api/tasks/{task}/submit','/api/tasks/{task}/attachment','/api/tasks/{task}/preview'}
 
 
 def token_hash(token):

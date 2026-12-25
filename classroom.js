@@ -1,7 +1,7 @@
 const blank=()=>({title:'',level:3,goal:''})
 
 export const Classroom={
- data:()=>({rooms:[],cid:'',tid:'',value:'',mode:'',taskForm:blank(),note:'',draft:'',editing:false,loaded:false}),
+ data:()=>({rooms:[],cid:'',tid:'',value:'',mode:'',taskForm:blank(),note:'',draft:'',editing:false,loaded:false,file:null,remove:false}),
  computed:{
   student(){return this.$root.student},
   room(){return this.rooms.find(c=>c.id===this.cid)},
@@ -18,6 +18,7 @@ export const Classroom={
    this.tid=this.room?.tasks.some(t=>t.id===tid)?tid:''
    this.note=message
    this.mode=''
+   this.file=null;this.remove=false
    this.editing=false
    if(this.student&&this.task){
     this.draft=sessionStorage.getItem(this.key)??this.mine?.text??''
@@ -47,8 +48,30 @@ export const Classroom={
    await this.$root.api('tasks/'+this.tid+'?closed='+closed,null,'PUT')
    await this.load(this.cid,this.tid,closed?'已停止收取作文，仍可批改已交作业。':'已重新开放提交')
   },
+  async attach(event){
+   const file=event.target.files[0],task=this.tid
+   event.target.value=''
+   if(!file)return
+   if(file.size>12000000){this.$root.problem='附件不能超过 12 MB';return}
+   const form=new FormData();form.append('file',file)
+   const result=await this.$root.api('tasks/'+task+'/preview',form)
+   if(this.tid!==task||!this.editing)return
+   this.file=file;this.remove=false
+   if(!this.draft.trim()||confirm('是否用附件文字替换当前正文？取消将保留正文并附上文件。')){
+    this.draft=result.text
+    sessionStorage.setItem(this.key,this.draft)
+   }
+   this.note=result.scanned?'已识别图片文字，请核对正文后提交。':'附件已选择，请核对正文后提交。'
+  },
   async submit(){
-   await this.$root.api('tasks/'+this.tid+'/submit',{text:this.draft,revision:this.mine?.revision||0})
+   const task=this.tid,revision=this.mine?.revision||0
+   if(this.file||this.remove){
+    const form=new FormData()
+    form.append('text',this.draft);form.append('revision',revision);form.append('remove',this.remove)
+    if(this.file)form.append('file',this.file)
+    await this.$root.api('tasks/'+task+'/attachment',form)
+   }else await this.$root.api('tasks/'+task+'/submit',{text:this.draft,revision})
+   if(this.tid!==task)return
    sessionStorage.removeItem(this.key)
    await this.load(this.cid,this.tid,'作文已提交，批改后可在这里查看结果。')
   },
@@ -130,11 +153,16 @@ export const Classroom={
      <section v-if="student">
       <div class="class-head"><h2>我的作文</h2><small v-if="mine">{{mine.time}} 提交</small></div>
       <template v-if="editing&&!task.closed&&!mine?.graded">
-       <textarea aria-label="作文正文" maxlength="5000" v-model="draft" @input="cache" placeholder="在这里写下你的作文…" rows="10"></textarea>
+       <label>添加附件　<input type="file" aria-label="作文附件" accept=".docx,.pdf,.jpg,.jpeg,.png" :disabled="$root.busy" @change="attach"></label>
+       <small>可选 1 个 Word（.docx）、PDF、JPG 或 PNG，最大 12 MB。自动提取正文，原件随作文提交。刷新后需重新选择未提交的附件。</small>
+       <p v-if="file">已选择　{{file.name}} <button @click="file=null;note=''">取消选择</button></p>
+       <p v-else-if="mine?.attachment">原附件　{{mine.attachment}} <button @click="remove=!remove">{{remove?'恢复附件':'提交时移除'}}</button></p>
+       <textarea aria-label="作文正文"  maxlength="5000" v-model="draft" @input="cache" placeholder="在这里写下你的作文…" rows="10"></textarea>
        <small>草稿暂存在本标签页，关闭后清除。　{{draft.length}} / 5000</small>
-       <div class="class-actions"><button class="primary" :disabled="$root.busy||!draft.trim()||draft===mine?.text" @click="submit">{{mine?'重新提交':'提交作文'}}</button></div>
+       <div class="class-actions"><button class="primary" :disabled="$root.busy||!draft.trim()||draft.length>5000||(!file&&!remove&&draft===mine?.text)" @click="submit">{{mine?'重新提交':'提交作文'}}</button></div>
       </template>
       <template v-else-if="mine">
+       <a v-if="mine.attachment" :href="'/api/attachments/'+mine.id" download>下载附件 · {{mine.attachment}}</a>
        <p class="pre">{{mine.text}}</p>
        <button v-if="mine.published" class="primary" @click="$root.go(8,{submission:mine.id})">查看批改结果</button>
        <button v-else-if="!task.closed&&!mine.graded" @click="editing=true">修改作文</button>
@@ -145,7 +173,7 @@ export const Classroom={
      <section v-else>
       <div class="class-head"><h2>提交情况</h2><em>{{state(task)}}</em></div>
       <div class="task-line" v-for="s in task.submissions" :key="s.id">
-       <span><strong>{{s.student}}</strong><small>{{s.time}}　{{s.text.length}} 字符 · {{s.published?'已发布':s.graded?'已撤回':'待批改'}}</small></span>
+       <span><strong>{{s.student}}</strong><a v-if="s.attachment" :href="'/api/attachments/'+s.id" download>　下载附件 · {{s.attachment}}</a><small>{{s.time}}　{{s.text.length}} 字符 · {{s.published?'已发布':s.graded?'已撤回':'待批改'}}</small></span>
        <button v-if="!s.graded" class="primary" @click="grade(s)">批改作文</button>
        <button v-else @click="$root.go(4,{submission:s.id})">查看报告</button>
       </div>

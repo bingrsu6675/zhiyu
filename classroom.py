@@ -3,7 +3,9 @@ import json
 import secrets
 import uuid
 from datetime import datetime
-from fastapi import APIRouter, HTTPException
+from pathlib import Path
+from urllib.parse import quote
+from fastapi import UploadFile, Form, Response, APIRouter, HTTPException
 from pydantic import BaseModel, Field
 import store
 
@@ -67,13 +69,13 @@ def classes():
                 result[cid]['tasks'].append(task)
                 tasks[key]=task
         # Never send another student's submission to the browser.
-        for sid,key,student,body,submitted,rev,report,delivered in run('''select s.id,s.task,u.name,s.body,s.submitted,s.revision,s.report,d.report
-                from zh_submissions s join zh_tasks t on s.task=t.id join zh_classes c on c.id=t.classroom
+        for sid,key,student,body,submitted,rev,report,delivered,filename in run('''select s.id,s.task,u.name,s.body,s.submitted,s.revision,s.report,d.report,f.filename
+                from zh_submissions s left join zh_attachments f on f.submission=s.id join zh_tasks t on s.task=t.id join zh_classes c on c.id=t.classroom
                 join zh_users u on u.id=s.student left join zh_delivery d on d.report=s.report and d.recipient=s.student
                 where '''+('c.teacher=?' if teacher else 's.student=?')+' order by s.submitted desc',uid):
             if key in tasks:
                 tasks[key]['submissions'].append(dict(id=sid,student=student,text=body,revision=rev,
-                    time=submitted[:16].replace('T',' '),graded=bool(report),published=bool(delivered)))
+                    time=submitted[:16].replace('T',' '),attachment=filename,graded=bool(report),published=bool(delivered)))
         return list(result.values())
 
 
@@ -127,8 +129,60 @@ def set_closed(task: str,closed: bool):
     return True
 
 
+@router.get('/attachments/{sid}')
+def download(sid:str):
+    with store.session() as run:
+        row=run("""select f.filename,f.content from zh_attachments f
+            join zh_submissions s on s.id=f.submission join zh_tasks t on t.id=s.task
+            join zh_classes c on c.id=t.classroom where s.id=? and (s.student=? or c.teacher=?)""",
+            sid,store.owner(),store.owner()).fetchone()
+    if not row:raise HTTPException(404,'找不到附件')
+    return Response(bytes(row[1]),media_type='application/octet-stream',headers={
+        'Content-Disposition':"attachment; filename*=UTF-8''"+quote(row[0],safe=''),
+        'X-Content-Type-Options':'nosniff'})
+
+
+def check_file(task,file):
+    import io,zipfile
+    with store.session() as run:
+        if not run("""select 1 from zh_tasks t join zh_members m on m.classroom=t.classroom
+                       where t.id=? and t.closed=0 and m.student=?""",task,store.owner()).fetchone():
+            raise HTTPException(403,'作业已截止或未加入班级')
+    name=Path(file.filename or '').name
+    ext=Path(name).suffix.lower()
+    if len(name)>180:raise HTTPException(422,'请缩短文件名')
+    raw=file.file.read(12_000_001)
+    if len(raw)>12_000_000:raise HTTPException(413,'附件不能超过 12 MB')
+    file.file.seek(0)
+    try:
+        if ext=='.docx':
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                z.getinfo('word/document.xml')
+                if any(a.lower().endswith('vbaproject.bin') for a in z.namelist()):raise ValueError()
+        elif ext=='.pdf':
+            if not raw.startswith(b'%PDF-'):raise ValueError()
+        else:
+            from PIL import Image
+            with Image.open(io.BytesIO(raw)) as im:
+                if im.format!={'.jpg':'JPEG','.jpeg':'JPEG','.png':'PNG'}.get(ext):raise ValueError()
+                im.verify()
+    except Exception:raise HTTPException(422,'请上传有效的 DOCX、PDF、JPG 或 PNG 文件')
+    return name,raw
+
+
+@router.post('/tasks/{task}/attachment')
+def submit_file(task:str,text:str=Form(max_length=5000),revision:int=Form(ge=0),
+                file:UploadFile|None=None,remove:bool=Form(False)):
+    attachment=check_file(task,file) if file else None
+    return save_writing(task,Writing(text=text,revision=revision),attachment,remove)
+
+
 @router.post('/tasks/{task}/submit')
 def submit(task: str,data: Writing):
+    return save_writing(task,data)
+
+
+def save_writing(task,data,attachment=None,remove=False):
     if not data.text.strip():
         raise HTTPException(422,'请填写作文正文')
     uid=store.owner()
@@ -146,6 +200,10 @@ def submit(task: str,data: Writing):
                         new_id(),task,uid,data.text,now()).rowcount
         if not changed:
             raise HTTPException(409,'作业已更新或已批改，请刷新后查看')
+        if attachment or remove:
+            sid=run('select id from zh_submissions where task=? and student=?',task,uid).fetchone()[0]
+            run('delete from zh_attachments where submission=?',sid)
+            if attachment:run('insert into zh_attachments values(?,?,?)',sid,*attachment)
     return dict(revision=data.revision+1)
 
 

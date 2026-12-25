@@ -6,6 +6,14 @@ from functools import lru_cache
 from lessons import lesson,grammar_matches,ORIGINS,SHAPES
 HERE=Path(__file__).resolve().parent
 CHARS=json.loads((HERE/'characters.json').read_text(encoding='utf8'))
+HANZI=json.loads((HERE/'hanzi-reference/characters.json').read_text(encoding='utf8'))
+PHRASES=json.loads((HERE/'hanzi-reference/phrases.json').read_text(encoding='utf8'))
+for key,info in CHARS.items():
+    if not info.get('radical'):
+        info['radical']=HANZI[key]['radical']
+    if not info.get('struct'):
+        info['struct']={'⿰':'左右结构','⿱':'上下结构','⿴':'全包围结构','⿲':'左中右结构','⿳':'上中下结构'}.get(HANZI[key]['parts'][:1],{'币':'上下结构','死':'半包围结构'}.get(key,'独体结构'))
+
 def enrich(r):
     if r['kind'] in ('汉字','书写字') and r['title'] in CHARS:
         r['char']=CHARS[r['title']]
@@ -66,16 +74,84 @@ def analyze(text,level):
 def characters():
     return {v['title']:v for v in rows("select id,title,lvl from entries where kind='汉字'")}
 
+USAGE={
+ '盛':{'chéng':'把食物装入容器，如盛饭、盛汤。','shèng':'形容兴旺或丰富，如茂盛、丰盛。'},
+ '长':{'cháng':'表示长度或时间，如长短、长久。','zhǎng':'表示成长或负责人，如长大、校长。'},
+ '行':{'xíng':'表示行走或可行，如步行、行得通。','háng':'表示行业或行列，如银行、一行字。','héng':'用于道行（dàohéng），指修行的功夫或本领。'},
+ '乐':{'lè':'表示愉快，如快乐。','yuè':'用于音乐、乐器。'},
+ '重':{'chóng':'表示重复，如重新。','zhòng':'表示分量大或重要，如重物、重点。'},
+ '好':{'hǎo':'描述性质，如好人、好看。','hào':'表示喜爱，如爱好、好学。'},
+ '得':{'dé':'表示获得，如得到。','děi':'表示必须，如我得走了。','de':'连接补语，如跑得快。'}}
+STRUCTURE={'pictographic':'象形','pictophonetic':'形声','ideographic':'表意（会意或指事等）'}
+def formation(w):
+    info=HANZI[w]
+    kind=ORIGINS.get(w) or {'刀':'象形','十':'指事','信':'会意','休':'会意','牙':'象形','毛':'象形','斤':'象形','门':'象形','雨':'象形','八':'指事','体':'形声（据繁体“體”）'}.get(w)
+    if kind:return kind
+    return STRUCTURE.get(info.get('type'),'待考证')
+
+@lru_cache
+def word_sounds():
+    # Align whole syllables to characters. Substring matching confuses e.g. an and ang.
+    index={}
+    for r in rows("select id,title,reading,lvl from entries where kind='词汇' order by length(title),id"):
+        word=r['title']
+        if not all(c in CHARS for c in word):continue
+        reading=unicodedata.normalize('NFC',re.sub(r"[-’' ·]","",r['reading'].lower()))
+        paths={reading:[]}
+        for c in word:
+            paths={tail[len(py):]:seq+[py] for tail,seq in paths.items() for py in CHARS[c]['sounds'] if tail.startswith(py)}
+        if '' not in paths:continue
+        for pair in set(zip(word,paths[''])):
+            index.setdefault(pair,[]).append(r)
+    return index
+
+@lru_cache
+def homophones():
+    groups={}
+    for c,row in characters().items():
+        for sound in CHARS[c]['sounds']:groups.setdefault(sound,[]).append(row)
+    return groups
+
 def detail(id):
     r=rows('select * from entries where id=?',id)[0]
     enrich(r)
     w=r['title']
+    if r['kind'] in ('词汇','汉字','书写字') and len(w)==1:
+        r['readings']=list(dict.fromkeys(CHARS.get(w,{}).get('sounds',[])))
+    if r['kind']=='词汇' and len(w)==1:r['characterEntry']=characters().get(w)
     if 'char' in r:
-        r['origin']=ORIGINS.get(w,'待专家核定')
-        r['same']=[dict(sound=sound,items=[a for k,a in characters().items() if k!=w and sound in CHARS.get(k,{}).get('sounds',[])]) for sound in r['char']['sounds']]
+        r['origin']=formation(w)
+        meta=HANZI[w]
+        r['formationNote']=''
+        if meta.get('type')=='pictophonetic' and meta.get('semantic') and meta.get('phonetic') and '形声' in r['origin']:
+            r['formationNote']=f"形旁「{meta['semantic']}」提示意义，声旁「{meta['phonetic']}」提示读音。古今读音可能不同。"
+        r['uses']=[]
+        for sound in r['char']['sounds']:
+            items=word_sounds().get((w,sound),[])
+            examples=[a for a in items if len(a['title'])>1][:6]
+            tip=USAGE.get(w,{}).get(sound,'')
+            if not tip and not examples and sound in PHRASES.get(w,{}):
+                tip='补充读音示例（cnchar） · '+PHRASES[w][sound]
+            r['uses'].append(dict(sound=sound,words=examples,tip=tip))
+        r['same']=[dict(sound=sound,items=[a for a in homophones()[sound] if a['title']!=w]) for sound in r['char']['sounds']]
         similar=set(''.join(s for s in SHAPES if w in s))-{w}
         r['similar']=[characters()[k] for k in sorted(similar) if k in characters()]
+        # When no curated pair is available, show same-layout, same-component candidates separately.
+        r['candidates']=[]
+        parts=meta['parts']
+        if not r['similar'] and len(parts)==3 and parts[0] in '⿰⿱' and '？' not in parts:
+            for k in characters():
+                other=HANZI[k]['parts']
+                if k!=w and len(other)==3 and other[0]==parts[0] and other[2]==parts[2] and abs(CHARS[k]['n']-r['char']['n'])<=2:
+                    r['candidates'].append(characters()[k])
+            r['candidates']=r['candidates'][:5]
         r['words']=rows("select id,title,reading,lvl from entries where kind='词汇' and instr(title,?) order by length(title),id limit 20",w)
+        clue=min((word for group in r['uses'] for word in group['words'] if word['title'].count(w)==1),
+                 key=lambda a:(int(a['lvl'][0]),len(a['title'])),default=None)
+        distractors=[a['title'] for a in r['similar']+r['candidates']]+[a['title'] for group in r['same'] for a in group['items']]
+        options=list(dict.fromkeys(distractors+[c for c in '山水木火日月' if c!=w]))[:3]
+        options.insert(id%4,w)
+        r['drill']=dict(clue=clue,options=options)
     if w=='动态助词 过' :w='过'
     r['related']=rows("select id,title,lvl,kind,reading from entries where id<>? and instr(title,?) and kind in ('词汇','汉字','语法','书写字','偏误') order by title=? desc,kind='语法' desc,length(title) limit 12",id,w,w)
     r['questions']=rows('select paper,num,body from quiz where instr(options,?) or instr(body,?) limit 4','"'+w+'"',w)

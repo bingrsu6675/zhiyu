@@ -1,0 +1,13 @@
+Source: https://github.com/skishore/makemeahanzi/blob/master/dictionary.txt
+Modified for Zhiyu: filtered to syllabus entries and selected fields; definitions and hints omitted. Data file characters.json: LGPL-3.0-or-later.
+dictionary.txt is derived from:
+    Unihan - http://unicode.org/charts/unihan.html
+    CJKlib - https://github.com/cburgmer/cjklib
+
+You can redistribute and/or modify dictionary.txt under the terms of the GNU
+Lesser General Public License as published by the Free Software Foundation,
+either version 3 of the license, or (at your option) any later version. You
+should have recieved a copy of this license (the file "LGPL") along with
+dictionary.txt; if not, see see <http://www.gnu.org/licenses/>.
+
+phrases.json: selected pronunciation examples from cnchar-poly (MIT; see cnchar-poly-LICENSE).

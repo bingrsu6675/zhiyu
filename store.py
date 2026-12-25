@@ -50,10 +50,22 @@ def initialize():
             student text not null references zh_users(id), body text not null, submitted text not null,
             revision integer not null, report text unique references zh_records(id), unique(task,student))''')
 
+        run('''create table if not exists zh_attachments(
+            submission text primary key references zh_submissions(id), filename text not null, content bytea not null)''')
+
+        run('''create table if not exists zh_papers(
+            teacher text not null references zh_users(id), name text not null,
+            classroom text references zh_classes(id), payload text not null,
+            primary key(teacher,name))''')
+
 def save(kind,obj,id=None):
     id=id or uuid.uuid4().hex
     with session() as run:
         run('insert into zh_records(id,owner,kind,created,payload) values(?,?,?,?,?)',id,owner(),kind,datetime.now().isoformat(timespec='microseconds'),json.dumps(obj,ensure_ascii=False))
+        if kind=='report' and obj.get('published'):
+            account=run("select id from zh_users where name=? and role='student'",obj['recipient']).fetchone()
+            if not account:raise ValueError('未找到该学生账号，请核对后重新发布')
+            run('insert into zh_delivery(report,recipient) values(?,?)',id,account[0])
     return id
 
 def records(kind):

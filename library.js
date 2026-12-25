@@ -52,6 +52,12 @@ export const Library={
 <button class="bookmark" :aria-pressed="$root.saved.includes(a.id)" :aria-label="($root.saved.includes(a.id)?'取消收藏':'收藏')+a.title" @click="$root.star(a)"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg></button></article></div>
 <div class="row"><button @click="flip(offset-24)" :disabled="!offset">上一页</button>{{offset/24+1}} / {{Math.max(1,Math.ceil(total/24))}}<button :disabled="offset+24>=total" @click="flip(offset+24)">下一页</button></div></section>`
 }
+const wordColors={
+ 1:{backgroundColor:'#ffea85',color:'#644600'},
+ 2:{backgroundColor:'#baf1ce',color:'#095933'},
+ 3:{backgroundColor:'#e5c3a4',color:'#69330e'},
+ 4:{backgroundColor:'#dfcaff',color:'#582098'}
+}
 export const Passage={
  data:()=>({text:'上个星期，我和朋友一起去北京旅行。虽然天气很冷，但是我们玩得非常开心。我去过长城，也吃过北京烤鸭。',level:2,r:null,filter:'',mode:'词汇'}),
  computed:{
@@ -61,17 +67,17 @@ export const Passage={
   unknown(){return [...new Set(this.r.tokens.filter(t=>t.lvl==='未收录').map(t=>t.w))]}
  },
  activated(){if(this.$root.intent.text){this.text=this.$root.intent.text;this.r=null}},
- methods:{async run(){this.r=await this.$root.api('analyze',{text:this.text,level:this.level});this.filter=''}},
+ methods:{wordStyle(level){return this.mode==='词汇'?wordColors[level]:undefined},async run(){this.r=await this.$root.api('analyze',{text:this.text,level:this.level});this.filter=''}},
  template:`<section><div class="row"><h2>语篇等级分析</h2><select aria-label="目标等级" v-model="level" @change="r=null"><option v-for="n in 9" :value="n">目标 {{n}} 级</option></select></div>
 <textarea maxlength="5000" v-model="text" @input="r=null"></textarea><div class="row"><small>{{text.length}} / 5000　按大纲词表匹配，标点不计入字数。</small><button class="primary" :disabled="!text.trim()||$root.busy" @click="run">分析语篇</button></div></section>
 <template v-if="r"><div class="facts stats"><div>字数<strong>{{r.chars}}</strong></div><div>去重词汇<strong>{{r.unique}}</strong></div><div>词汇命中<strong>{{r.tokens.filter(t=>t.id).length}}</strong></div><div>语法候选<strong>{{r.grammar.length}}</strong></div></div>
 <div class="grid"><section><div class="tabs"><button v-for="m in ['词汇','语法']" @click="mode=m;filter=''" :class="{active:mode===m}">{{m}}</button></div>
-<p class="reading pre"><span v-for="t in pieces" :class="['lv'+t.lvl,{muted:filter&&filter!==t.lvl,above:t.state==='超级'}]" :title="t.lvl?t.lvl+' '+(t.title||''):null" @click="$root.open(t.id)">{{t.w}}</span></p>
+<p class="reading pre"><span v-for="t in pieces" :style="wordStyle(t.lvl)" :class="['lv'+t.lvl,{muted:filter&&filter!==t.lvl,above:t.state==='超级'}]" :title="t.lvl?t.lvl+' '+(t.title||''):null" @click="$root.open(t.id)">{{t.w}}</span></p>
 <small>{{mode==='词汇'?'下划线表示高于目标等级，灰色为未收录片段。':'着色部分是候选句式的关键词。关联词配对计一次，请核对语境。'}} 点击颜色标记查看条目。</small>
 <h3>语法线索</h3><button class="chip" v-for="g in r.grammar" @click="$root.open(g.id)">{{g.title}} · {{g.lvl}} 级</button><small v-if="!r.grammar.length">当前规则未匹配到句式。</small>
 <p v-if="mode==='词汇'&&unknown.length">未收录片段　{{unknown.join('、')}}</p></section>
 <section><div class="row"><h2>{{mode}}等级分布</h2><button class="link" @click="filter=''">全部</button></div>
 <small>共 {{data.length}} 处命中。点击等级筛选。</small>
-<button v-for="[l,n] in levels" class="record" :class="{active:filter===l}" @click="filter=filter===l?'':l"><div class="row"><b :class="'lv'+l">{{l}} 级</b><strong>{{n}} 处　{{(100*n/data.length).toFixed(1)}}%</strong></div><progress :value="n" :max="data.length"></progress></button>
+<button v-for="[l,n] in levels" class="record" :class="{active:filter===l}" @click="filter=filter===l?'':l"><div class="row"><b :class="'lv'+l" :style="wordStyle(l)">{{l}} 级</b><strong>{{n}} 处　{{(100*n/data.length).toFixed(1)}}%</strong></div><progress :value="n" :max="data.length"></progress></button>
 <h3>备课提示</h3>{{r.high.length?'先讲解“'+r.high.slice(0,6).join('、')+'”，再请学生复述原文。':'未发现明确超出目标的词，请核对未收录项与句式。'}}<p v-if="r.grammar.length">让学生标出“{{r.grammar[0].title}}”的使用位置，再替换内容仿写。</p></section></div></template>`
 }
