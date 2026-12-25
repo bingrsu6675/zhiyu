@@ -59,17 +59,53 @@ const wordColors={
  4:{backgroundColor:'#dfcaff',color:'#582098'}
 }
 export const Passage={
- data:()=>({text:'上个星期，我和朋友一起去北京旅行。虽然天气很冷，但是我们玩得非常开心。我去过长城，也吃过北京烤鸭。',level:2,r:null,filter:'',mode:'词汇'}),
+ data:()=>({text:'上个星期，我和朋友一起去北京旅行。虽然天气很冷，但是我们玩得非常开心。我去过长城，也吃过北京烤鸭。',level:2,r:null,filter:'',mode:'词汇',loadingFile:false,sourceName:'',previousText:''}),
  computed:{
   data(){return this.mode==='词汇'?this.r.tokens.filter(t=>t.id):this.r.grammar},
   levels(){const d={};for(const t of this.data)d[t.lvl]=(d[t.lvl]||0)+1;return Object.entries(d).sort()},
   pieces(){return this.mode==='词汇'?this.r.tokens:this.r.fragments},
   unknown(){return [...new Set(this.r.tokens.filter(t=>t.lvl==='未收录').map(t=>t.w))]}
  },
- activated(){if(this.$root.intent.text){this.text=this.$root.intent.text;this.r=null}},
- methods:{wordStyle(level){return this.mode==='词汇'?wordColors[level]:undefined},async run(){this.r=await this.$root.api('analyze',{text:this.text,level:this.level});this.filter=''}},
+ activated(){if(this.$root.intent.text){this.text=this.$root.intent.text;this.r=null;this.sourceName='';this.previousText=''}},
+ methods:{
+  async importPassage(event){
+   const file=event.target.files[0]
+   event.target.value=''
+   if(!file||this.loadingFile)return
+   const documentFile=/\.(docx|pdf)$/i.test(file.name)
+   if(!documentFile&&!/\.(png|jpe?g|webp|bmp)$/i.test(file.name)){
+    this.$root.problem='请选择 JPG、PNG、WebP、BMP 图片、Word（.docx）或 PDF 文件'
+    return
+   }
+   if(file.size>12000000){this.$root.problem='文件不能超过 12 MB';return}
+   const body=new FormData()
+   body.append('file',file)
+   const original=this.text
+   this.loadingFile=true
+   try{
+    const result=await this.$root.api(documentFile?'review/document':'ocr',body)
+    const text=(documentFile?result.text:result.map(line=>line.text).join('\n')).trim()
+    if(!text){this.$root.problem='未识别到文字，请换一份文件';return}
+    if(this.text!==original)return
+    this.previousText=original
+    this.sourceName=file.name
+    this.text=text
+    this.r=null
+   }catch(error){if(!error.displayed)throw error}
+   finally{this.loadingFile=false}
+  },
+  undoImport(){
+   this.text=this.previousText;this.previousText='';this.sourceName='';this.r=null
+  },
+  wordStyle(level){return this.mode==='词汇'?wordColors[level]:undefined},async run(){this.r=await this.$root.api('analyze',{text:this.text,level:this.level});this.filter=''}},
  template:`<section><div class="row"><h2>语篇等级分析</h2><select aria-label="目标等级" v-model="level" @change="r=null"><option v-for="n in 9" :value="n">目标 {{n}} 级</option></select></div>
-<textarea maxlength="5000" v-model="text" @input="r=null"></textarea><div class="row"><small>{{text.length}} / 5000　按大纲词表匹配，标点不计入字数。</small><button class="primary" :disabled="!text.trim()||$root.busy" @click="run">分析语篇</button></div></section>
+<div class="row" style="justify-content:flex-start">
+<input hidden style="display:none" ref="passageFile" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.docx,.pdf" @change="importPassage">
+<button class="link" style="display:inline-flex;align-items:center;gap:7px" :disabled="$root.busy" @click="$refs.passageFile.click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>{{loadingFile?'正在识别…':'导入文件'}}</button>
+<small>图片 · Word（.docx）· PDF（含扫描件）　单个文件 ≤ 12 MB，PDF 最多 30 页</small>
+</div>
+<div v-if="sourceName" class="row" role="status"><small style="overflow-wrap:anywhere">已导入「{{sourceName}}」，请校对正文后分析。</small><button :disabled="$root.busy" @click="undoImport">恢复导入前文本</button></div>
+<textarea aria-label="语篇正文" :readonly="$root.busy" :maxlength="text.length>5000?null:5000" v-model="text" @input="r=null"></textarea><div class="row"><small v-if="text.length>5000" role="alert" style="color:#be123c">共 {{text.length}} 字符，请删减至 5000 字符以内或分段分析。</small><small v-else>{{text.length}} / 5000　按大纲词表匹配，标点不计入字数。</small><button class="primary" :disabled="!text.trim()||text.length>5000||$root.busy" @click="run">分析语篇</button></div></section>
 <template v-if="r"><div class="facts stats"><div>字数<strong>{{r.chars}}</strong></div><div>去重词汇<strong>{{r.unique}}</strong></div><div>词汇命中<strong>{{r.tokens.filter(t=>t.id).length}}</strong></div><div>语法候选<strong>{{r.grammar.length}}</strong></div></div>
 <div class="grid"><section><div class="tabs"><button v-for="m in ['词汇','语法']" @click="mode=m;filter=''" :class="{active:mode===m}">{{m}}</button></div>
 <p class="reading pre"><span v-for="t in pieces" :style="wordStyle(t.lvl)" :class="['lv'+t.lvl,{muted:filter&&filter!==t.lvl,above:t.state==='超级'}]" :title="t.lvl?t.lvl+' '+(t.title||''):null" @click="$root.open(t.id)">{{t.w}}</span></p>
